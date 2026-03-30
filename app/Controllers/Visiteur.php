@@ -96,7 +96,7 @@ class Visiteur extends BaseController
         return redirect()->to('seconnecter');
     } // Fin seDeconnecter
 
-    public function voirLesRegions($noRegion = null)
+    /*public function voirLesRegions($noRegion = null)
     {
         $modRegion = new ModeleRegion(); //instanciation du modèle
         if ($noRegion === null)
@@ -118,15 +118,32 @@ class Visiteur extends BaseController
             . view('Visiteur/vue_VoirDetailUneRegion', $data)
             . view('Templates/Footer');
         }
-    }
+    }*/
 
-    public function voirplantesDUneRegion($noR = null)
+       public function voirLesRegions($noRegion = null)
     {
-        $modPlante = new ModelePlante(); //instanciation du modèle
-        $donnees['lesPlantes'] = $modPlante->getAllPlantes();
-        $donnees['TitreDeLaPage'] = "Liste des plantes dans la region";
-        return view('Templates/Header')
-        . view('Visiteur/vue_VoirDetailUneRegion', $donnees)
-        . view('Templates/Footer');
+        $modRegion = new ModeleRegion(); //instanciation du modèle
+        if ($noRegion === null)
+        {
+            $donnees['lesRegions'] = $modRegion->findAll();
+            $donnees['TitreDeLaPage'] = "Liste des regions";
+            return view('Templates/Header')
+            . view('Visiteur/vue_VoirRegions', $donnees)
+            . view('Templates/Footer');
+        }else{
+            $data['uneRegion'] = $modRegion->find($noRegion);
+ 
+            if (empty($data['uneRegion'])) {
+                throw\CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+            }
+
+            $modPlante = new ModelePlante(); //instanciation du modèle
+            $data['lesPlantes'] = $modPlante->getPlantesDUneRegion();
+            $data['TitreDeLaPage'] = "Liste des plantes dans la region";
+
+            return view('Templates/Header')
+            . view('Visiteur/vue_VoirDetailUneRegion', $data)
+            . view('Templates/Footer');
+        }
     }
 }
